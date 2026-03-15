@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Confirm Ingredients - Fridge Recipe Planner{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Confirm Identified Ingredients</h1>
+    <p>AI identified {{ ingredients|length }} ingredients. Select the ones you want to add.</p>
+</div>
+
+<form method="POST" action="{{ url_for('vision.confirm_upload') }}">
+    <div class="card">
+        <div class="confirm-actions-top">
+            <button type="button" class="btn btn-small" onclick="toggleAll(true)">Select All</button>
+            <button type="button" class="btn btn-small" onclick="toggleAll(false)">Deselect All</button>
+        </div>
+
+        {% for ing in ingredients %}
+        <div class="ingredient-confirm-row">
+            <label class="checkbox-label">
+                <input type="checkbox" name="selected" value="{{ loop.index0 }}" checked>
+                <span class="checkmark"></span>
+            </label>
+            <div class="confirm-fields">
+                <input type="text" name="name_{{ loop.index0 }}" value="{{ ing.name }}" class="input-inline">
+                <input type="number" name="quantity_{{ loop.index0 }}" value="{{ ing.quantity }}"
+                       min="0" step="0.1" class="input-inline input-small">
+                <input type="text" name="unit_{{ loop.index0 }}" value="{{ ing.unit }}"
+                       class="input-inline input-small" placeholder="unit">
+                <select name="category_{{ loop.index0 }}" class="input-inline">
+                    {% for cat in ['produce', 'dairy', 'meat', 'seafood', 'grains', 'condiments', 'frozen', 'beverages', 'other'] %}
+                    <option value="{{ cat }}" {% if ing.category == cat %}selected{% endif %}>{{ cat|title }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary btn-large">
+            Confirm & Add Selected ({{ ingredients|length }})
+        </button>
+        <a href="{{ url_for('vision.upload') }}" class="btn">Upload Another</a>
+    </div>
+</form>
+{% endblock %}

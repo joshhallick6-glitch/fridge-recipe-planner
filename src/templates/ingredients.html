@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}Ingredients - Fridge Recipe Planner{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>My Ingredients</h1>
+    <span class="badge">{{ ingredients|length }} items</span>
+</div>
+
+<div class="card">
+    <h2>Add Ingredient</h2>
+    <form method="POST" action="{{ url_for('ingredients.ingredients') }}" class="ingredient-form">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="name">Name</label>
+                <input type="text" id="name" name="name" required placeholder="e.g., Chicken breast">
+            </div>
+            <div class="form-group form-group-small">
+                <label for="quantity">Qty</label>
+                <input type="number" id="quantity" name="quantity" value="1" min="0" step="0.1">
+            </div>
+            <div class="form-group form-group-small">
+                <label for="unit">Unit</label>
+                <select id="unit" name="unit">
+                    <option value="">-</option>
+                    <option value="count">count</option>
+                    <option value="lb">lb</option>
+                    <option value="oz">oz</option>
+                    <option value="kg">kg</option>
+                    <option value="g">g</option>
+                    <option value="cup">cup</option>
+                    <option value="tbsp">tbsp</option>
+                    <option value="tsp">tsp</option>
+                    <option value="gallon">gallon</option>
+                    <option value="liter">liter</option>
+                    <option value="ml">ml</option>
+                </select>
+            </div>
+            <div class="form-group form-group-small">
+                <label for="category">Category</label>
+                <select id="category" name="category">
+                    <option value="produce">Produce</option>
+                    <option value="dairy">Dairy</option>
+                    <option value="meat">Meat</option>
+                    <option value="seafood">Seafood</option>
+                    <option value="grains">Grains</option>
+                    <option value="condiments">Condiments</option>
+                    <option value="frozen">Frozen</option>
+                    <option value="beverages">Beverages</option>
+                    <option value="other" selected>Other</option>
+                </select>
+            </div>
+            <div class="form-group form-group-small">
+                <label for="date_expires">Expires</label>
+                <input type="date" id="date_expires" name="date_expires">
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Add Ingredient</button>
+    </form>
+</div>
+
+{% if grouped %}
+{% for category, items in grouped.items() %}
+<div class="card">
+    <h2 class="category-header">{{ category|title }}</h2>
+    <div class="ingredient-list">
+        {% for ing in items %}
+        <div class="ingredient-item" data-id="{{ ing.id }}">
+            <div class="ingredient-info">
+                <strong>{{ ing.name }}</strong>
+                <span class="ingredient-qty">{{ ing.quantity }} {{ ing.unit }}</span>
+                {% if ing.date_expires %}
+                <span class="ingredient-expires">Exp: {{ ing.date_expires }}</span>
+                {% endif %}
+                <span class="ingredient-source badge badge-{{ ing.source }}">{{ ing.source }}</span>
+            </div>
+            <div class="ingredient-actions">
+                <button class="btn btn-small btn-edit" onclick="editIngredient({{ ing.id }}, '{{ ing.name }}', {{ ing.quantity }}, '{{ ing.unit }}', '{{ ing.category }}', '{{ ing.date_expires or '' }}')">Edit</button>
+                <form method="POST" action="{{ url_for('ingredients.delete_ingredient', ingredient_id=ing.id) }}" class="inline-form">
+                    <button type="submit" class="btn btn-small btn-danger">Remove</button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endfor %}
+{% else %}
+<div class="empty-state">
+    <p>No ingredients yet. Add some above or <a href="{{ url_for('vision.upload') }}">upload a fridge photo</a>.</p>
+</div>
+{% endif %}
+
+<!-- Edit Modal -->
+<div id="editModal" class="modal" style="display:none;">
+    <div class="modal-content">
+        <h2>Edit Ingredient</h2>
+        <form id="editForm" method="POST">
+            <div class="form-group">
+                <label for="edit-name">Name</label>
+                <input type="text" id="edit-name" name="name" required>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="edit-quantity">Quantity</label>
+                    <input type="number" id="edit-quantity" name="quantity" min="0" step="0.1">
+                </div>
+                <div class="form-group">
+                    <label for="edit-unit">Unit</label>
+                    <input type="text" id="edit-unit" name="unit">
+                </div>
+                <div class="form-group">
+                    <label for="edit-category">Category</label>
+                    <input type="text" id="edit-category" name="category">
+                </div>
+                <div class="form-group">
+                    <label for="edit-expires">Expires</label>
+                    <input type="date" id="edit-expires" name="date_expires">
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Save</button>
+                <button type="button" class="btn" onclick="closeEditModal()">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

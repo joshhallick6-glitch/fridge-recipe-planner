@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Fridge Recipe Planner{% endblock %}
+{% block content %}
+<div class="dashboard">
+    <h1>Fridge Recipe Planner</h1>
+    <p class="subtitle">Photograph your fridge, identify ingredients, and get weekly recipe suggestions.</p>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <span class="stat-number">{{ ingredient_count }}</span>
+            <span class="stat-label">Ingredients</span>
+            <a href="{{ url_for('ingredients.ingredients') }}" class="stat-link">Manage</a>
+        </div>
+        <div class="stat-card">
+            <span class="stat-number">{{ recipe_count }}</span>
+            <span class="stat-label">Recipes</span>
+            <a href="{{ url_for('recipes.recipes') }}" class="stat-link">View</a>
+        </div>
+    </div>
+
+    <div class="quick-actions">
+        <h2>Quick Actions</h2>
+        <div class="action-grid">
+            <a href="{{ url_for('vision.upload') }}" class="action-card">
+                <span class="action-icon">&#128247;</span>
+                <span class="action-text">Upload Fridge Photo</span>
+            </a>
+            <a href="{{ url_for('ingredients.ingredients') }}" class="action-card">
+                <span class="action-icon">&#127819;</span>
+                <span class="action-text">Add Ingredients</span>
+            </a>
+            <a href="{{ url_for('recipes.recipes') }}" class="action-card">
+                <span class="action-icon">&#127858;</span>
+                <span class="action-text">Generate Recipes</span>
+            </a>
+            <a href="{{ url_for('meal_plan.meal_plan') }}" class="action-card">
+                <span class="action-icon">&#128197;</span>
+                <span class="action-text">Meal Plan</span>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

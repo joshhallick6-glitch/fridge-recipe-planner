@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Meal Plan - Fridge Recipe Planner{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Weekly Meal Plan</h1>
+    <div class="week-nav">
+        <a href="{{ url_for('meal_plan.meal_plan', week=week_offset - 1) }}" class="btn btn-small">&larr; Previous</a>
+        <span class="week-label">
+            {{ start_date.strftime('%b %d') }} - {{ end_date.strftime('%b %d, %Y') }}
+        </span>
+        <a href="{{ url_for('meal_plan.meal_plan', week=week_offset + 1) }}" class="btn btn-small">Next &rarr;</a>
+    </div>
+</div>
+
+{% if recipes %}
+<div class="card add-to-plan-card">
+    <h2>Add to Plan</h2>
+    <form method="POST" action="{{ url_for('meal_plan.add_to_plan') }}" class="form-row">
+        <div class="form-group">
+            <label for="recipe_id">Recipe</label>
+            <select id="recipe_id" name="recipe_id" required>
+                <option value="">Select a recipe...</option>
+                {% for recipe in recipes %}
+                <option value="{{ recipe.id }}">{{ recipe.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="plan_date">Date</label>
+            <input type="date" id="plan_date" name="planned_date" required>
+        </div>
+        <div class="form-group">
+            <label for="plan_slot">Meal</label>
+            <select id="plan_slot" name="meal_slot">
+                <option value="breakfast">Breakfast</option>
+                <option value="lunch">Lunch</option>
+                <option value="dinner" selected>Dinner</option>
+                <option value="snack">Snack</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Add</button>
+    </form>
+</div>
+{% endif %}
+
+<div class="calendar-grid">
+    {% for day in days %}
+    <div class="calendar-day">
+        <div class="day-header">
+            <span class="day-name">{{ day.date.strftime('%A') }}</span>
+            <span class="day-date">{{ day.date.strftime('%b %d') }}</span>
+        </div>
+        <div class="day-meals">
+            {% for plan in day.plans %}
+            <div class="meal-item meal-{{ plan.status }}">
+                <span class="meal-slot-label">{{ plan.meal_slot|title }}</span>
+                <span class="meal-name">{{ plan.recipe_name }}</span>
+                <div class="meal-actions">
+                    {% if plan.status == 'planned' %}
+                    <form method="POST" action="{{ url_for('meal_plan.update_plan', plan_id=plan.id) }}" class="inline-form">
+                        <input type="hidden" name="status" value="cooked">
+                        <button type="submit" class="btn btn-tiny btn-success">Done</button>
+                    </form>
+                    <form method="POST" action="{{ url_for('meal_plan.update_plan', plan_id=plan.id) }}" class="inline-form">
+                        <input type="hidden" name="status" value="cancelled">
+                        <button type="submit" class="btn btn-tiny btn-danger">Skip</button>
+                    </form>
+                    {% else %}
+                    <span class="status-badge status-{{ plan.status }}">{{ plan.status|title }}</span>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+            {% if not day.plans %}
+            <div class="empty-day">No meals planned</div>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

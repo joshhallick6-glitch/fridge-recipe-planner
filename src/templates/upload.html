@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Upload Photo - Fridge Recipe Planner{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Upload Fridge Photo</h1>
+</div>
+
+<div class="card">
+    <p>Take a photo of your fridge or food items, and AI will identify the ingredients for you.</p>
+    <form method="POST" enctype="multipart/form-data" class="upload-form" id="uploadForm">
+        <div class="upload-area" id="uploadArea">
+            <div class="upload-placeholder" id="uploadPlaceholder">
+                <span class="upload-icon">&#128247;</span>
+                <p>Drag & drop a photo here, or click to select</p>
+                <p class="upload-hint">Supports PNG, JPG, WEBP, GIF</p>
+            </div>
+            <img id="imagePreview" class="image-preview" style="display:none;" alt="Preview">
+            <input type="file" name="photo" id="photoInput" accept="image/*" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-large" id="analyzeBtn">
+            Analyze with AI
+        </button>
+    </form>
+</div>
+{% endblock %}

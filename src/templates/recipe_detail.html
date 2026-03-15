@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}{{ recipe.name }} - Fridge Recipe Planner{% endblock %}
+{% block content %}
+<div class="page-header">
+    <a href="{{ url_for('recipes.recipes') }}" class="back-link">&larr; Back to Recipes</a>
+    <h1>{{ recipe.name }}</h1>
+    <p class="subtitle">{{ recipe.description }}</p>
+</div>
+
+<div class="recipe-detail-grid">
+    <div class="card">
+        <h2>Details</h2>
+        <div class="recipe-meta-detail">
+            <div class="meta-item">
+                <span class="meta-label">Servings</span>
+                <span class="meta-value">{{ recipe.servings }}</span>
+            </div>
+            <div class="meta-item">
+                <span class="meta-label">Prep Time</span>
+                <span class="meta-value">{{ recipe.prep_time }} min</span>
+            </div>
+            <div class="meta-item">
+                <span class="meta-label">Cook Time</span>
+                <span class="meta-value">{{ recipe.cook_time }} min</span>
+            </div>
+            <div class="meta-item">
+                <span class="meta-label">Total Time</span>
+                <span class="meta-value">{{ recipe.prep_time + recipe.cook_time }} min</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Ingredients</h2>
+        <ul class="ingredient-detail-list">
+            {% for ing in recipe.ingredients_json %}
+            <li>{{ ing.amount }} {{ ing.name }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <div class="card card-full">
+        <h2>Instructions</h2>
+        <div class="instructions">
+            {{ recipe.instructions | replace('\n', '<br>') | safe }}
+        </div>
+    </div>
+</div>
+
+<div class="form-actions">
+    <form method="POST" action="{{ url_for('meal_plan.add_to_plan') }}">
+        <input type="hidden" name="recipe_id" value="{{ recipe.id }}">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="planned_date">Date</label>
+                <input type="date" id="planned_date" name="planned_date" required>
+            </div>
+            <div class="form-group">
+                <label for="meal_slot">Meal</label>
+                <select id="meal_slot" name="meal_slot">
+                    <option value="breakfast">Breakfast</option>
+                    <option value="lunch">Lunch</option>
+                    <option value="dinner" selected>Dinner</option>
+                    <option value="snack">Snack</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Add to Meal Plan</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Recipes - Fridge Recipe Planner{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Recipes</h1>
+    <span class="badge">{{ recipes|length }} recipes</span>
+</div>
+
+<div class="card">
+    <h2>Generate New Recipes</h2>
+    <p>Generate recipe suggestions based on your {{ ingredient_count }} current ingredients.</p>
+    <form method="POST" action="{{ url_for('recipes.generate_recipes') }}" class="generate-form">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="num_recipes">Number of recipes</label>
+                <select id="num_recipes" name="num_recipes">
+                    <option value="3">3 recipes</option>
+                    <option value="5">5 recipes</option>
+                    <option value="7" selected>7 recipes (full week)</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary" {% if ingredient_count == 0 %}disabled{% endif %}>
+                Generate Recipes
+            </button>
+        </div>
+    </form>
+</div>
+
+{% if recipes %}
+<div class="recipe-grid">
+    {% for recipe in recipes %}
+    <div class="recipe-card">
+        <h3><a href="{{ url_for('recipes.recipe_detail', recipe_id=recipe.id) }}">{{ recipe.name }}</a></h3>
+        <p class="recipe-desc">{{ recipe.description }}</p>
+        <div class="recipe-meta">
+            <span>{{ recipe.servings }} servings</span>
+            <span>Prep: {{ recipe.prep_time }}m</span>
+            <span>Cook: {{ recipe.cook_time }}m</span>
+        </div>
+        <div class="recipe-ingredients-preview">
+            {% for ing in recipe.ingredients_json[:4] %}
+            <span class="ingredient-tag">{{ ing.name }}</span>
+            {% endfor %}
+            {% if recipe.ingredients_json|length > 4 %}
+            <span class="ingredient-tag">+{{ recipe.ingredients_json|length - 4 }} more</span>
+            {% endif %}
+        </div>
+        <div class="recipe-actions">
+            <a href="{{ url_for('recipes.recipe_detail', recipe_id=recipe.id) }}" class="btn btn-small">View</a>
+            <form method="POST" action="{{ url_for('meal_plan.add_to_plan') }}" class="inline-form">
+                <input type="hidden" name="recipe_id" value="{{ recipe.id }}">
+                <input type="hidden" name="planned_date" value="">
+                <button type="submit" class="btn btn-small btn-secondary">Add to Plan</button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <p>No recipes yet. Generate some from your ingredients above!</p>
+</div>
+{% endif %}
+{% endblock %}

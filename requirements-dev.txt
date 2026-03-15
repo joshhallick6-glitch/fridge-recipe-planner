@@ -1,0 +1,9 @@
+ruff
+pytest
+pre-commit
+mypy
+vulture
+pip-audit
+codespell
+coverage
+radon
